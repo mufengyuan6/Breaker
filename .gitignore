@@ -1,0 +1,206 @@
+# ============================================
+# Layer 1: 通用开发杂物
+# ============================================
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# AI 工具
+.workbuddy/
+.ai-dev/
+CLAUDE.md
+AGENTS.md
+.agent/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+build/
+
+# 日志
+*.log
+logs/
+
+# 密钥
+.env
+*.key
+*.pem
+credentials.json
+service-account.json
+configs/api_keys.yaml
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 启动脚本
+start.bat
+start.sh
+run.bat
+run.sh
+scripts/quickstart.sh
+scripts/start_data_collection.py
+
+# CI（项目 CI 未启用）
+.github/
+
+# ============================================
+# Layer 2: 设计文档 —— 绝对不上传
+# ============================================
+
+docs/
+
+# PRD & 产品设计
+PRD*.md
+prd*.md
+*PRD*.md
+
+# 架构 & 设计
+Design*.md
+design*.md
+*Design*.md
+design-patch*.md
+design-update*.md
+
+# 方案 & 升级
+*方案*.md
+*升级*.md
+*重构*.md
+*优化*.md
+*整合*.md
+*改造*.md
+
+# 分析 & 差距
+*分析*.md
+*差距*.md
+gap*.md
+grill-me*.md
+grillme*.md
+*自审*.md
+
+# 计划 & 清单
+*计划*.md
+*清单*.md
+*待定*.md
+*TODO*.md
+改进点*.md
+功能清单*.md
+功能变化*.md
+实现计划*.md
+
+# 总结 & 注意点
+*总结*.md
+*注意*.md
+*备忘*.md
+
+# Bug 日志
+bug-log*.md
+bug*.md
+问题记录*.md
+
+# 内部审查/流程文档
+REVIEW.md
+
+# ============================================
+# Layer 3: 参考文档 —— 绝对不上传
+# ============================================
+
+references/
+参考/
+参考文档/
+
+# 参考分析
+*参考*.md
+*参考素材*.md
+*素材库*.md
+*平台规则*.md
+*数据方法论*.md
+*指标库*.md
+*算法指标*.md
+*数据源*.md
+*案例库*.md
+
+# 外部文档
+*.docx
+*.pdf
+*.epub
+
+# ============================================
+# Layer 4: 调试 / 测试 / 临时文件
+# ============================================
+
+# 验证脚本
+_verify*.py
+_verify*.sh
+verify*.py
+
+# 调试输出
+*_resp.json
+chat_resp.json
+r1.json
+r2.json
+*_events.db
+test_*.json
+
+# 临时文本
+cj*.txt
+nul
+
+# 端到端调试临时产物（截图/日志，非源码）
+e2e-evidence/
+e2e_run.txt
+int_e2e.txt
+pytest_out.txt
+pytest_full_output.txt
+collect.txt
+partial.txt
+unit1.txt
+
+# ============================================
+# Layer 5: Breaker 专项
+# ============================================
+
+# 运行时 / 测试 SQLite（勿上传本地库文件）
+data/
+*.db
+
+# 输出数据
+data_out/
+
+# ViMax 子模块（独立仓库）
+vimax/
+
+# 独立实验子项目
+iphone-mockup/
+lumora/
+
+# Skill 上游源码参考（非项目代码）
+_skill_sources/
+
+# Vite 缓存时间戳文件
+vite.config.js.timestamp-*.mjs
+**/vite.config.js.timestamp-*.mjs
+
+# 旧构建产物备份
+frontend/dist_old_*/
+
+# 背景图原图 / 未引用副本（仅 frontend/public/backgrounds/ 运行时引用目录保留）
+背景图/
+frontend/src/assets/backgrounds/
+
+# 覆盖 .env.example 误传风险
+#（.env.example 已在 Layer 1 保留，但要确保无真实密钥）

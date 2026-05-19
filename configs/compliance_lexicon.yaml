@@ -1,0 +1,34 @@
+# Copy Compliance Guard 词库 — fail-closed
+# 加载方：app/harness/copy_compliance.py
+
+categories:
+  ad_absolute:
+    - 国家级
+    - 世界级
+    - 绝对有效
+    - 第一品牌
+    - 顶级配方
+  medical_beauty:
+    - 包治
+    - 根治
+    - 永久消除
+    - 药到病除
+  finance_promise:
+    - 稳赚
+    - 保本
+    - 日入过万
+    - 保证收益
+  platform_sensitive: []
+  competitor_attack: []
+
+platforms:
+  xiaohongshu:
+    max_title_chars: 20
+    max_body_chars: 1000
+    require_no_external_contact: true
+  douyin:
+    max_title_chars: 30
+    max_body_chars: 500
+  bilibili:
+    max_title_chars: 80
+    max_body_chars: 2000

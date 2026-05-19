@@ -1,0 +1,88 @@
+# 多市场配置
+
+# 所有市场的统一配置入口
+
+domestic:
+  douyin:
+    enabled: true
+    platform: "douyin"
+    timezone: "Asia/Shanghai"
+    language: "zh-CN"
+    golden_hours:
+      - "12:00-14:00"
+      - "19:00-22:00"
+    max_daily_posts: 3
+    content_duration_range:
+      min_seconds: 15
+      max_seconds: 34
+    ai_label_required: true
+    collector:
+      type: "chanmama"
+      account_based: true
+
+  xiaohongshu:
+    enabled: true
+    platform: "xiaohongshu"
+    timezone: "Asia/Shanghai"
+    language: "zh-CN"
+    golden_hours:
+      - "07:00-09:00"
+      - "12:00-14:00"
+      - "20:00-22:00"
+    max_daily_posts: 2
+    content_duration_range:
+      min_seconds: 15
+      max_seconds: 21
+    ai_label_required: true
+    collector:
+      type: "qiannmes"
+      account_based: true
+
+overseas:
+  tiktok:
+    enabled: false  # 待用户开通后启用
+    platform: "tiktok"
+    timezone: "UTC"
+    language: "en"
+    markets:
+      - name: "us"
+        timezone: "America/Los_Angeles"
+        language: "en"
+        golden_hours:
+          - "06:00-10:00"
+          - "19:00-23:00"
+      - name: "sea"
+        timezone: "Asia/Jakarta"
+        language: "id"
+        golden_hours:
+          - "11:00-13:00"
+          - "19:00-21:00"
+    max_daily_posts: 4
+    content_duration_range:
+      min_seconds: 21
+      max_seconds: 34
+    ai_label_required: true
+
+  youtube:
+    enabled: false  # 待用户开通后启用
+    platform: "youtube_shorts"
+    timezone: "America/New_York"
+    language: "en"
+    markets:
+      - name: "us"
+        timezone: "America/New_York"
+        language: "en"
+        golden_hours:
+          - "15:00-17:00"
+          - "20:00-22:00"
+      - name: "india"
+        timezone: "Asia/Kolkata"
+        language: "hi"
+        golden_hours:
+          - "11:00-13:00"
+          - "19:00-21:00"
+    max_daily_posts: 3
+    content_duration_range:
+      min_seconds: 25
+      max_seconds: 45
+    ai_label_required: true

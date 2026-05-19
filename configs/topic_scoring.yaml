@@ -1,0 +1,67 @@
+# 选题评分配置 — 七维评分模型（v6 升级）
+#
+# 评分公式: S_topic = w1·H_history + w2·R_hot + w3·T_match + w4·U_fit + w5·S_search + w6·S_localization + w7·D_diff
+# 各维度权重之和应为 1.0
+#
+# 七维含义：
+#   H_history      — 历史数据维度（账号历史发布该类目表现）
+#   R_hot          — 热度维度（平台热度趋势 + 增长率）
+#   T_match        — 话题匹配度（账号标签与选题关键词的匹配）
+#   U_fit          — 用户匹配度（目标用户画像与选题契合度）
+#   S_search       — 搜索量预测（搜索流量预测）
+#   S_localization — 本地化适配度（海外市场本地化难度/潜力评估，国内默认1.0）
+#   D_diff         — 差异化维度（v6 新增，竞品覆盖度 + 低粉爆款加成）
+
+# ─── 七维权重（v6 升级：六维→七维，各维度适当下调） ──
+weights:
+  H_history:      0.18   # 历史维度权重（从0.20降至0.18）
+  R_hot:          0.18   # 热度维度权重（从0.20降至0.18）
+  T_match:        0.18   # 话题匹配权重（从0.20降至0.18）
+  U_fit:          0.13   # 用户匹配权重（从0.15降至0.13）
+  S_search:       0.13   # 搜索量权重（从0.15降至0.13）
+  S_localization: 0.08   # 本地化权重（从0.10降至0.08）
+  D_diff:         0.12   # 🆕 差异化维度权重（v6新增，竞品覆盖+低粉爆款）
+
+# ─── 阈值 ─────────────────────────────────────────
+thresholds:
+  min_score: 0.40       # 选题最低可接受分数（低于此分进入待审池）
+  recommended_score: 0.65  # 推荐使用阈值
+  excellent_score: 0.80    # 优秀选题阈值
+
+# ─── R_hot 子因子权重（拆分自原 R_hot 维度） ────────
+# R_hot = search_share · R_search + recommend_share · R_recommend + growth_share · R_growth
+R_hot_subfactors:
+  search_share:    0.40   # 搜索热度的子权重（2026算法搜索权重大）
+  recommend_share: 0.40   # 推荐热度的子权重
+  growth_share:    0.20   # 增长率子权重
+
+# ─── S_search 数据源 ─────────────────────────────────
+S_search_sources:
+  domestic:
+    - "巨量算数搜索趋势指数"
+    - "创作者中心关键词热度"
+    - "蝉妈妈搜索词补充"
+  overseas:
+    - "TikTok Creative Center 搜索趋势"
+    - "YouTube Search Suggestions"
+    - "Google Trends 区域搜索"
+
+# ─── 热点时效衰减 ─────────────────────────────────
+# R_hot_effective = R_hot * max(0, 1 - hours_since_hot / decay_window_hours)
+# 热点产生后2h内权重=100%, 24h后=50%, 48h后=0%
+decay:
+  window_hours: 48          # 衰减窗口（小时）
+  enabled: true             # 是否启用衰减
+penalty:
+  duplicate_topic_30d: 0.50      # 30天内重复选题降权 50%
+  low_retention_history: 0.30    # 同类目历史完播率低于 30% 降权
+  insufficient_data: 0.20        # 数据不足降权
+
+# ─── 海外市场适配 ───────────────────────────────
+overseas_adaptation:
+  enabled_markets: ["us", "sa", "id", "my", "de", "fr", "uk", "jp"]
+  weight_adjustments:
+    S_search: +0.05              # 海外搜索流量权重大，额外加 5%
+    S_localization: +0.10        # 海外本地化是最关键维度，额外加 10%
+    R_hot: -0.05                 # 海外推荐机制不同，降权 5%
+    U_fit: -0.10                 # 海外用户画像数据更缺，降权 10%

@@ -1,0 +1,25 @@
+# 知识库配置
+
+# 存储类型: memory（测试/开发）/ sqlite（生产）/ file（轻量部署）
+storage:
+  type: memory  # 生产环境改为 sqlite
+  db_path: data/knowledge.db  # type=sqlite 时生效
+
+# 先验知识加成（TopicAgent 使用）
+prior_winner:
+  enabled: true
+  boost_factor: 1.15  # 历史优秀选题评分乘数
+  min_score: 0.8  # 低于此分数不计入优秀
+  lookback_days: 30  # 回看天数
+
+# 知识归档（自动清理旧数据）
+purge:
+  enabled: true
+  older_than_days: 90  # 超过 90 天自动归档
+  # archive_path: data/knowledge_archive/  # 归档目录
+
+# 复盘经验沉淀（ReviewAgent → KnowledgeAgent）
+feedback:
+  persist: true  # 是否持久化复盘结果
+  include_suggestions: true  # 是否包含改进建议
+  min_level: good  # 最低记录级别: good / excellent

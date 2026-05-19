@@ -1,0 +1,74 @@
+# AB 测试配置 — 实验引擎默认参数与实验清单
+#
+# 全局默认参数（被单个实验的 config 覆盖）
+
+default:
+  split_ratio: 0.5             # 50/50 分流
+  min_sample_size: 100          # 最小样本量（每组）
+  confidence_threshold: 0.95   # 置信度阈值
+  p_value_threshold: 0.05       # P 值阈值
+  max_duration_days: 7          # 实验最长运行天数
+
+  # 主要比较指标（默认用 5秒完播率）
+  primary_metric: "completion_rate_5s"
+
+  # 次要指标（记录但不参与显著性判断）
+  secondary_metrics:
+    - "save_rate"
+    - "like_rate"
+    - "share_rate"
+    - "comment_rate"
+    - "longtail_72h"
+
+# ─── 预置实验模板（topic_id 可在调用时指定）──────
+templates:
+  - name: "标题-钩子-AB"
+    description: "测试不同钩子标题的 5秒完播率"
+    primary_metric: "completion_rate_5s"
+    min_sample_size: 200        # 标题测试需要更大样本
+    variations:
+      A: "疑问式钩子"
+      B: "数字承诺式钩子"
+
+  - name: "封面-AB"
+    description: "测试不同封面图的点击率"
+    primary_metric: "clickthrough_rate"
+    min_sample_size: 300
+    variations:
+      A: "人物特写封面"
+      B: "信息图封面"
+
+  - name: "脚本结构-AB"
+    description: "测试不同脚本结构的长尾表现"
+    primary_metric: "longtail_72h"
+    min_sample_size: 150
+    variations:
+      A: "三段式（钩子-价值-CTA）"
+      B: "故事线-AB"
+
+  - name: "发布时段-AB"
+    description: "测试不同发布时段的初始互动"
+    primary_metric: "like_rate"
+    min_sample_size: 100
+    variations:
+      A: "晚 8-10 点（黄金时段）"
+      B: "午 12-13 点（午休时段）"
+
+# ─── 自动触发条件 ─────────────────────────────
+auto_trigger:
+  enabled: true
+  triggers:
+    - event: "review_completed"
+      condition: "tier1.completion_rate_5s < 0.30"
+      action: "script_structure_ab"
+
+    - event: "review_completed"
+      condition: "tier1.save_rate < 0.015 AND tier2.like_rate > 0.05"
+      action: "title_hook_ab"
+      note: "互动好但收藏低 → 钩子吸引人但内容价值不足"
+
+# ─── 显著性判定 ─────────────────────────────
+significance:
+  method: "welch_t_test"           # Welch's t-test（不等方差）
+  direction: "two_sided"            # 双侧检验
+  bonferroni_correction: true      # 多重比较校正

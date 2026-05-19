@@ -1,0 +1,199 @@
+# 数据源偏性标注 — 各数据源的可靠性/偏差/适用场景
+#
+# 用于复盘 Agent 在融合多个数据源时做加权决策
+# 每个数据源有 confidence（置信度 0-1），bias（偏性方向），bias_magnitude（偏性强度 0-1）
+
+# ─── 数据源清单 ─────────────────────────────────
+sources:
+  # ── 蝉妈妈 ──
+  chanmama:
+    confidence: 0.85           # 数据置信度
+    bias: "over"                # 偏向：over=偏高，under=偏低，neutral=中性
+    bias_magnitude: 0.10        # 偏性强度
+    coverage:
+      - "抖音热门/带货数据"
+      - "类目热词"
+    known_issues:
+      - "对低粉账号数据采集不完整"
+      - "搜索量数据依赖第三方估算"
+    suitable_for:
+      - "选题热度评估"
+      - "类目趋势"
+    not_suitable_for:
+      - "小众长尾关键词"
+      - "海外数据"
+
+  # ── MediaCrawler ──
+  mediacrawler:
+    confidence: 0.75
+    bias: "neutral"
+    bias_magnitude: 0.05
+    coverage:
+      - "小红书/抖音公开数据"
+    known_issues:
+      - "受平台反爬限制"
+      - "数据有 24h 延迟"
+    suitable_for:
+      - "小众关键词补充"
+      - "小红书数据"
+
+  # ── 创作者中心（抖音原生）──
+  creator_center:
+    confidence: 0.95
+    bias: "neutral"
+    bias_magnitude: 0.02
+    coverage:
+      - "本账号数据（最准）"
+      - "搜索词热度官方数据"
+    known_issues: []
+    suitable_for:
+      - "本账号复盘"
+      - "搜索趋势官方数据"
+
+  # ── 巨量算数 ──
+  oceanengine:
+    confidence: 0.90
+    bias: "neutral"
+    bias_magnitude: 0.05
+    coverage:
+      - "抖音搜索趋势指数"
+      - "关键词热度"
+    known_issues:
+      - "对长尾词数据稀疏"
+    suitable_for:
+      - "S_search 维度数据采集"
+
+  # ── 飞瓜数据（快手/抖音/视频号）──
+  feigua:
+    confidence: 0.80
+    bias: "over"
+    bias_magnitude: 0.08
+    coverage:
+      - "快手热门/带货数据"
+      - "抖音/视频号公开数据"
+    known_issues:
+      - "免费版数据维度有限"
+      - "对低粉账号采集不完整"
+    suitable_for:
+      - "快手选题热度评估"
+      - "跨平台类目对比"
+    not_suitable_for:
+      - "小红书数据"
+      - "海外数据"
+
+  # ── 新抖（抖音数据分析，新榜旗下）──
+  xindou:
+    confidence: 0.82
+    bias: "over"
+    bias_magnitude: 0.08
+    coverage:
+      - "抖音达人/带货数据"
+      - "抖音热榜"
+    known_issues:
+      - "数据有 12-24h 延迟"
+      - "长尾词覆盖不足"
+    suitable_for:
+      - "抖音选题热度评估"
+      - "抖音带货选题"
+    not_suitable_for:
+      - "海外数据"
+
+  # ── 千瓜（小红书数据平台）──
+  qiangua:
+    confidence: 0.80
+    bias: "neutral"
+    bias_magnitude: 0.05
+    coverage:
+      - "小红书热门笔记"
+      - "小红书达人数据"
+    known_issues:
+      - "仅覆盖小红书"
+      - "搜索量依赖估算"
+    suitable_for:
+      - "小红书选题热度评估"
+      - "小红书 S_search 补充"
+    not_suitable_for:
+      - "抖音/快手数据"
+      - "海外数据"
+
+  # ── TikTok Creative Center（海外）──
+  tiktok_creative:
+    confidence: 0.80
+    bias: "over"
+    bias_magnitude: 0.15
+    coverage:
+      - "TikTok 全球热门"
+      - "搜索趋势"
+    known_issues:
+      - "对中国大陆访问受限"
+      - "对低粉账号数据不完整"
+    suitable_for:
+      - "海外选题热度评估"
+      - "TikTok S_search"
+
+  # ── YouTube Search Suggestions ──
+  youtube_search:
+    confidence: 0.70
+    bias: "neutral"
+    bias_magnitude: 0.10
+    coverage:
+      - "YouTube 搜索建议词"
+      - "YouTube 热门"
+    known_issues:
+      - "仅给搜索建议，不提供量级"
+    suitable_for:
+      - "海外 S_search 定性补充"
+
+  # ── Google Trends ──
+  google_trends:
+    confidence: 0.85
+    bias: "neutral"
+    bias_magnitude: 0.05
+    coverage:
+      - "全球搜索趋势"
+    known_issues:
+      - "不区分视频平台"
+    suitable_for:
+      - "海外市场宏观热度"
+
+# ─── 数据源融合规则 ─────────────────────────────
+fusion_rules:
+  # 当多个数据源都提供某指标时，按 confidence 加权
+  weighting_method: "confidence_weighted"
+  normalize_before_fusion: true   # 归一化后再融合
+
+  # 最少数据源数（少于这个数则结果置信度降级）
+  min_sources_for_high_confidence: 2
+
+  # 单一数据源的置信度上限（避免单源数据被过度采信）
+  single_source_confidence_cap: 0.65
+
+# ─── 搜索盲区识别 ─────────────────────────────
+search_blind_spot:
+  # 数据源覆盖度低于此值视为盲区
+  coverage_threshold: 0.50
+
+  # 关键词搜索量低于此值为"长尾词"
+  long_tail_threshold: 1000   # 月搜索量
+
+  # 长尾词的处理策略
+  long_tail_strategy:
+    method: "dual_path"
+    quant_path: "蝉妈妈 + 创作者中心联合估计"
+    qual_path: "话题榜单 + 同类型号近期表现定性分析"
+
+    # 融合时定量权重（覆盖度低则降权）
+    quant_path_weight_default: 0.6
+    qual_path_weight_default: 0.4
+    when_coverage_below: 0.50
+      # 覆盖度低于50%时切换权重
+    quant_path_weight_low: 0.4
+    qual_path_weight_low: 0.6
+
+  # 输出时打标签
+  flag_in_output: true
+  flag_key: "search_confidence"
+  flag_levels:
+    high: ">=0.7"
+    medium: "0.5-0.7"
+    low: "<0.5"

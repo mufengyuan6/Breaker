@@ -1,0 +1,89 @@
+# API Keys 配置模板
+# 复制此文件为 api_keys.yaml 并填写实际值
+#
+# 注意: api_keys.yaml 包含敏感凭据，已加入 .gitignore，不要提交到版本控制
+#
+# v6.1: 视频生成统一走 yunwu.ai 代理，支持 7 模型（Kling/Doubao/Seedance/Sora/Veo/Pika/Wan）
+# 只需填写 yunwu_api_key，各模型自动注册
+
+# ── 代理配置（全局，所有后端共享） ──
+proxy_url: ""  # 如 "http://127.0.0.1:7890"（平行网，开 VPN 关系统代理）
+
+# ════════════════════════════════════════════════════════════════════
+# 视频生成 — yunwu.ai 统一代理
+# ════════════════════════════════════════════════════════════════════
+video_generation:
+  # yunwu.ai 统一 API key（一个 key 通吃所有模型）
+  yunwu_api_key: "your-yunwu-api-key-here"
+  default_model: "kling"
+  timeout: 300
+
+  models:
+    kling:
+      enabled: true
+      t2v_model: "kling-v1-6-t2v"
+      i2v_model: "kling-v1-6-i2v"
+    doubao:
+      enabled: true
+      t2v_model: "doubao-seedance-1-0-lite-t2v-250428"
+      i2v_model: "doubao-seedance-1-0-lite-i2v-250428"
+    seedance:
+      enabled: true
+      t2v_model: "seedance-2-0-t2v"
+      i2v_model: "seedance-2-0-i2v"
+    sora:
+      enabled: true
+      t2v_model: "sora-2"
+    veo:
+      enabled: false
+      t2v_model: "veo-3"
+    pika:
+      enabled: true
+      t2v_model: "pika-2-2"
+    wan:
+      enabled: true
+      t2v_model: "wan-2-2-t2v"
+
+# ── LLM（脚本生成） ──
+llm:
+  xfyun:
+    api_key: "your-xfyun-api-key"
+    base_url: "https://your-llm-endpoint/v2"
+    model: "your-model-name"
+  deepseek:
+    api_key: "your-deepseek-api-key"
+    base_url: "https://api.deepseek.com"
+  openai:
+    api_key: "your-openai-api-key"
+    base_url: "https://api.openai.com/v1"
+
+# ── TTS 配音 ──
+tts:
+  voice: "zh-CN-XiaoxiaoNeural"
+  rate: "+0%"
+  volume: "+0%"
+  output_dir: ""
+  proxy_url: ""
+
+# ── 音画合成 ──
+composition:
+  ffmpeg_path: "ffmpeg"
+  output_dir: ""
+  timeout: 600
+
+# ── 数据采集 ──
+data_collection:
+  chanmama:
+    session_cookie: "your-session-cookie"
+    login_email: "your-email@example.com"
+  qiannmes:
+    session_cookie: "your-session-cookie"
+
+# ── 海外 ──
+overseas:
+  tiktok:
+    access_token: "your-tiktok-access-token"
+    developer_key: "your-tiktok-dev-key"
+  youtube:
+    api_key: "your-youtube-api-key"
+    oauth_client_secret: "your-oauth-secret"

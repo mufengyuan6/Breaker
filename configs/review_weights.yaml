@@ -1,0 +1,97 @@
+# 复盘权重配置 — Tier 1/2/3 三层指标 + 2026算法权重
+#
+# Tier 1: 核心考核（直接影响流量分配）
+# Tier 2: 重要参考
+# Tier 3: 辅助参考（不直接用于流量决策）
+
+# ─── Tier 1 核心指标 ─────────────────────────────────
+tier1:
+  - name: "5秒完播率"
+    key: "completion_rate_5s"
+    qualified: 0.30       # 合格阈值
+    excellent: 0.50       # 优秀阈值
+    weight: 0.30          # 在复盘综合分中权重
+  - name: "收藏率"
+    key: "save_rate"
+    qualified: 0.015
+    excellent: 0.030
+    weight: 0.25          # 2026年收藏率权重已超完播率
+  - name: "72小时长尾播放"
+    key: "longtail_72h"
+    qualified: 1.20       # 24h 后播放增长至少 20%
+    excellent: 1.50        # 增长 50%+
+    weight: 0.20
+  - name: "粉丝互动率"
+    key: "follower_interaction_rate"
+    qualified: 0.10       # 粉丝互动占总互动 10%+
+    excellent: 0.25
+    weight: 0.25          # 粉丝互动权重是路人 3 倍
+
+# ─── Tier 2 重要参考 ─────────────────────────────────
+tier2:
+  - name: "平均播放时长"
+    key: "avg_play_duration"
+    qualified: 10         # 秒
+    excellent: 25
+    weight: 0.30
+  - name: "点赞率"
+    key: "like_rate"
+    qualified: 0.02
+    excellent: 0.05
+    weight: 0.25
+  - name: "评论率"
+    key: "comment_rate"
+    qualified: 0.005
+    excellent: 0.015
+    weight: 0.25
+  - name: "转发率"
+    key: "share_rate"
+    qualified: 0.003
+    excellent: 0.010
+    weight: 0.20
+
+# ─── Tier 3 辅助参考 ─────────────────────────────────
+tier3:
+  - name: "总播放量"
+    key: "total_plays"
+    note: "虚荣指标，2026算法已弱化"
+    weight: 0.20
+  - name: "总点赞数"
+    key: "total_likes"
+    note: "虚荣指标"
+    weight: 0.30
+  - name: "总粉丝数"
+    key: "total_followers"
+    note: "虚荣指标"
+    weight: 0.50
+
+# ─── 归因分析引擎 ───────────────────────────────
+attribution:
+  enabled: true
+  factors:
+    - "脚本结构（钩子/价值点/CTA）"
+    - "画面节奏（前2秒/中段/结尾）"
+    - "选题热度"
+    - "发布时段"
+    - "账号权重"
+    - "首图与封面"
+    - "音乐选择"
+  min_confidence: 0.60  # 归因结论最低置信度
+
+# ─── 搜索盲区 ────────────────────────────────────
+search_blind_spot:
+  enabled: true
+  confidence_threshold: 0.50  # 低于此值标记为低置信度
+  dual_path:
+    quant_path: "蝉妈妈/MediaCrawler 取数"
+    qual_path: "话题榜单/同类型号观察"
+  flag_low_confidence: true    # 在选题输出时标记置信度
+
+# ─── 海外市场 ───────────────────────────────────
+overseas_adaptation:
+  tier1_metric_substitution:
+    "us":                  # 美国市场额外指标
+      add:
+        - name: " subscribers_gain"
+          key: "subscribers_gain"
+          weight: 0.10

@@ -1,0 +1,112 @@
+# 发布平台配置
+#
+# v6: dry_run=False 时 pipeline.py 自动从此文件读取凭证构造真实发布器
+# 启用步骤：
+#   1. 填写对应平台的 api_key + base_url
+#   2. 将 enabled 改为 true
+#   3. 至少启用一个平台，否则 dry_run=False 会抛 ConfigError (fail-closed)
+#
+# 平台 API 申请：
+#   抖音: https://open.douyin.com (开放平台)
+#   小红书: https://open.xiaohongshu.com (开放平台)
+#   TikTok: https://developers.tiktok.com (TikTok for Developers)
+#   YouTube: https://console.cloud.google.com (Google Cloud Console)
+
+platforms:
+  douyin:
+    enabled: false
+    name: "抖音"
+    market_code: "cn"
+    base_url: ""  # 填写真实API地址，如 https://open.douyin.com
+    api_key: ""   # 填写真实API Key
+    api_secret: ""  # 填写真实API Secret
+    auth_scheme: bearer  # bearer | query | header
+    auth_param: access_token
+    endpoints:
+      upload: /video/upload/
+      schedule: /video/schedule/
+      status: /video/status/
+    timeout: 30.0
+    max_retries: 3
+    backoff_base: 0.5
+
+  xiaohongshu:
+    enabled: false
+    name: "小红书"
+    market_code: "cn"
+    base_url: ""  # 填写真实API地址
+    api_key: ""
+    api_secret: ""
+    auth_scheme: bearer
+    auth_param: access_token
+    endpoints:
+      upload: /api/v1/note/publish
+      schedule: /api/v1/note/schedule
+      status: /api/v1/note/status
+    timeout: 30.0
+    max_retries: 3
+    backoff_base: 0.5
+
+  tiktok:
+    enabled: false
+    name: "TikTok"
+    market_code: "us"
+    base_url: ""  # 填写真实API地址，如 https://open-api.tiktok.com
+    api_key: ""
+    api_secret: ""
+    auth_scheme: bearer
+    auth_param: access_token
+    endpoints:
+      upload: /v2/post/publish/video/init/
+      schedule: /v2/post/publish/status/
+      status: /v2/post/publish/status/fetch/
+    timeout: 30.0
+    max_retries: 3
+    backoff_base: 1.0
+
+  youtube_shorts:
+    enabled: false
+    name: "YouTube Shorts"
+    market_code: "us"
+    base_url: ""  # 填写真实API地址，如 https://www.googleapis.com/upload/youtube/v3
+    api_key: ""
+    api_secret: ""
+    auth_scheme: header  # YouTube 用 OAuth2 header
+    auth_param: Authorization
+    endpoints:
+      upload: /videos
+      schedule: /videos/schedule
+      status: /videos/status
+    timeout: 60.0  # YouTube 上传可能较慢
+    max_retries: 3
+    backoff_base: 1.0
+
+# 翻译服务配置
+translation:
+  provider: mock  # mock | xfyun | deepl
+  xfyun:
+    app_id: ""
+    api_key: ""
+    api_secret: ""
+    base_url: "https://itrans.xfyun.cn/v2/its"
+  deepl:
+    api_key: ""
+    base_url: "https://api-free.deepl.com/v2"
+
+# 数据采集配置
+collection:
+  douyin:
+    enabled: false
+    base_url: ""
+    api_key: ""
+  xiaohongshu:
+    enabled: false
+    base_url: ""
+    api_key: ""
+  tiktok:
+    enabled: false
+    base_url: ""
+    api_key: ""
+  youtube:
+    enabled: false
+    api_key: ""  # YouTube Data API v3 key

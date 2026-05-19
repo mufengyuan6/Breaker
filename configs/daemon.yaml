@@ -1,0 +1,22 @@
+# 守护模式配置
+
+# 执行间隔（秒）
+interval_seconds: 3600  # 每小时执行一次，开发环境可设为 60
+
+# 最大周期数（0 = 无限循环）
+max_cycles: 0
+
+# 是否使用 mock 后端（不触网）
+dry_run: true  # 生产环境改为 false
+
+# 死信告警回调
+on_dead_letter:
+  enabled: true
+  # webhook_url: https://hooks.example.com/alert  # 钉钉/飞书/Slack Webhook
+  # min_count: 3  # 连续 N 条死信才告警
+
+# 错误恢复策略
+error_recovery:
+  continue_on_failure: true  # 单次 cycle 失败不中断守护进程
+  max_consecutive_failures: 5  # 连续失败 N 次后暂停并告警
+  pause_on_threshold: true  # 达到连续失败阈值时暂停

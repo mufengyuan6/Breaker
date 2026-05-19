@@ -1,0 +1,286 @@
+# 生产模板配置 — v2.1 增强版
+#
+# 变更记录：
+# v2.1 - 移除 AIGC创意短剧_标准（P0-10：聚焦短视频，放弃短剧）
+#       新增 3 个 Remotion 信息图模板（P1-07：ToolComparison/WeeklyDigest/KnowledgeCard）
+#       每个模板增加 render_engine 标注
+#       现有模板增加 overseas 子配置（P1-06）
+#
+# 模板定义使用 `references/3_生产/生产模板库.md` 的模板结构
+# Remotion 信息图模板详见 `references/3_生产/Remotion信息图视频子模块接入方案.md`
+
+templates:
+  # ─── 画面型模板（VideoGenerator 渲染） ──────────────────────
+  - name: "AI工具教程_标准"
+    enabled: true
+    render_engine: "hybrid"      # Hook/Opening/Result/CTA → Remotion, Demonstration → 录屏/API
+    duration_range:
+      min: 25
+      max: 34
+    structure:
+      - hook
+      - opening
+      - demonstration
+      - result
+      - cta
+    hooks:
+      type: "槽点钩子"
+      duration: 1
+    overseas:
+      duration_range: { min: 20, max: 45 }
+      subtitle_language: "en"
+      localization: [英语配音, 英文字幕, 界面语言适配]
+    source:
+      definition: "references/3_生产/生产模板库.md"
+
+  - name: "AI工具教程_短"
+    enabled: true
+    render_engine: "video_generator"
+    duration_range:
+      min: 15
+      max: 21
+    structure:
+      - hook
+      - demonstration
+      - cta
+    hooks:
+      type: "槽点钩子"
+      duration: 1
+    overseas:
+      duration_range: { min: 12, max: 18 }
+      subtitle_language: "en"
+      localization: [英语配音, 英文字幕]
+
+  - name: "观点分析_标准"
+    enabled: true
+    render_engine: "hybrid"      # 数据图段 → Remotion, 数字人段 → VideoGenerator
+    duration_range:
+      min: 21
+      max: 34
+    structure:
+      - hook
+      - point
+      - evidence_1
+      - evidence_2
+      - cta
+    hooks:
+      type: "选题钩子"
+      duration: 1
+    overseas:
+      duration_range: { min: 18, max: 30 }
+      subtitle_language: "en"
+      localization: [英语数字人, 英文字幕, 文化背景适配]
+
+  - name: "AI展示_标准"
+    enabled: true
+    render_engine: "video_generator"
+    duration_range:
+      min: 10
+      max: 15
+    structure:
+      - hook
+      - display
+      - compare
+      - cta
+    hooks:
+      type: "钩子画面"
+      duration: 1
+    overseas:
+      duration_range: { min: 10, max: 15 }
+      subtitle_language: "en"
+      localization: [英语BGM, 英文字幕]
+
+  - name: "热点解读_标准"
+    enabled: true
+    render_engine: "video_generator"
+    duration_range:
+      min: 21
+      max: 34
+    structure:
+      - hook
+      - what
+      - why
+      - impact
+      - cta
+    hooks:
+      type: "资讯钩子"
+      duration: 1
+    overseas:
+      duration_range: { min: 18, max: 30 }
+      subtitle_language: "en"
+      localization: [英语配音, 英文字幕, 本地化案例]
+
+  - name: "数据故事_标准"
+    enabled: true
+    render_engine: "hybrid"      # 数据可视化段 → Remotion, 叙事段 → VideoGenerator
+    duration_range:
+      min: 15
+      max: 30
+    structure:
+      - hook
+      - highlight
+      - insight
+      - cta
+    hooks:
+      type: "数据钩子"
+      duration: 1
+    overseas:
+      duration_range: { min: 12, max: 25 }
+      subtitle_language: "en"
+      localization: [英语字幕, 数据本地化(货币/单位)]
+
+  # ─── 情感/剧情型模板（ViMax + Remotion 混合渲染） ──────────────
+
+  - name: "情感宠物短剧_标准"
+    enabled: true
+    render_engine: "hybrid"
+    duration_range:
+      min: 25
+      max: 45
+    structure:
+      - hook
+      - setup
+      - emotional_moment
+      - payoff
+      - cta
+    hooks:
+      type: "情绪钩子"
+      duration: 2
+    category_tags: ["宠物", "情感", "剧情", "治愈", "拟人化"]
+    template_type: "video"
+    overseas:
+      duration_range: { min: 20, max: 40 }
+      subtitle_language: "en"
+      localization: [英语配音, 英文字幕, 文化适配]
+    source:
+      definition: "宠物拟人化情感短剧模板 — Breaker 情感剧情类"
+
+  - name: "情感小故事MV_标准"
+    enabled: true
+    render_engine: "hybrid"
+    duration_range:
+      min: 30
+      max: 60
+    structure:
+      - hook
+      - buildup
+      - climax
+      - resolution
+      - cta
+    hooks:
+      type: "情绪钩子"
+      duration: 3
+    category_tags: ["情感", "故事", "治愈", "遗憾", "暗恋", "MV"]
+    template_type: "video"
+    overseas:
+      duration_range: { min: 25, max: 55 }
+      subtitle_language: "en"
+      localization: [英语配音, 英文字幕, 文化适配]
+    source:
+      definition: "情感小故事/MV模板 — Breaker 情感剧情类"
+
+  # ─── 信息图型模板（Remotion 渲染） ──────────────────────────
+  # 详见 references/3_生产/Remotion信息图视频子模块接入方案.md §4
+
+  - name: "工具对比_InfoGraph"
+    enabled: true
+    render_engine: "remotion"    # 纯信息图，Remotion 渲染
+    duration_range:
+      min: 20
+      max: 30
+    structure:
+      - hook           # 0-2s
+      - comparison     # 2-20s  对比表格
+      - winner         # 20-25s 推荐结论
+      - cta            # 25-30s
+    hooks:
+      type: "对比钩子"
+      duration: 2
+    remotion_composition: "ToolComparison"
+    remotion_schema:
+      title: { type: "string", required: true }
+      tools: { type: "list[object]", required: true, min_count: 2, max_count: 4 }
+      criteria: { type: "list[string]", required: true, min_count: 3, max_count: 6 }
+      winner: { type: "string", required: true }
+      cta: { type: "string", required: true }
+    overseas:
+      duration_range: { min: 15, max: 25 }
+      subtitle_language: "en"
+      localization: [英文文案, 英文配音]
+
+  - name: "周报速读_InfoGraph"
+    enabled: true
+    render_engine: "remotion"    # 纯信息图，Remotion 渲染
+    duration_range:
+      min: 25
+      max: 35
+    structure:
+      - header         # 0-3s
+      - news_1         # 3-10s
+      - news_2         # 10-17s
+      - news_3         # 17-24s
+      - cta            # 24-30s
+    hooks:
+      type: "资讯钩子"
+      duration: 2
+    remotion_composition: "WeeklyDigest"
+    remotion_schema:
+      episode_number: { type: "int", required: true }
+      news_items: { type: "list[object]", required: true, min_count: 3, max_count: 5 }
+      cta: { type: "string", required: true }
+    overseas:
+      duration_range: { min: 20, max: 30 }
+      subtitle_language: "en"
+      localization: [英文标题, 英文摘要]
+
+  - name: "知识卡片_InfoGraph"
+    enabled: true
+    render_engine: "remotion"    # 纯信息图，Remotion 渲染
+    duration_range:
+      min: 20
+      max: 30
+    structure:
+      - hook           # 0-2s
+      - concept        # 2-15s  概念分解 + 步骤动画
+      - application    # 15-25s 应用场景
+      - cta            # 25-30s
+    hooks:
+      type: "知识钩子"
+      duration: 2
+    remotion_composition: "KnowledgeCard"
+    remotion_schema:
+      title: { type: "string", required: true }
+      concept: { type: "string", required: true }
+      steps: { type: "list[string]", required: true, min_count: 2, max_count: 5 }
+      applications: { type: "list[string]", required: true, min_count: 1, max_count: 3 }
+      cta: { type: "string", required: true }
+    overseas:
+      duration_range: { min: 15, max: 25 }
+      subtitle_language: "en"
+      localization: [英文概念, 英文步骤, 英文应用场景]
+
+# ─── 海外市场默认配置 ─────────────────────────────────────────
+overseas:
+  tiktok:
+    default_template: "AI工具教程_标准"
+    subtitle_language: "en"
+    music_library: "commercial_music_library"
+
+  youtube:
+    default_template: "AI工具教程_标准"
+    subtitle_language: "en"
+    duration_max: 45
+
+# ─── 渲染引擎选择逻辑 ─────────────────────────────────────────
+# template_engine.py 的 select_render_engine() 按此映射执行
+# 详细逻辑见 docs/feature-remotion-v2.md §1
+
+render_engine_mapping:
+  remotion:       ["工具对比_InfoGraph", "周报速读_InfoGraph", "知识卡片_InfoGraph"]
+  hybrid:         ["AI工具教程_标准", "观点分析_标准", "数据故事_标准"]
+  video_generator: ["AI工具教程_短", "AI展示_标准", "热点解读_标准"]
+
+# ─── 短剧扩展接口预留（P0-10：现阶段不实现） ───────────────────
+# _deprecated:
+#   - name: "AIGC创意短剧_标准"
+#     note: "已移除。短剧叙事复杂度需不同Agent编排策略，待下阶段计划。"

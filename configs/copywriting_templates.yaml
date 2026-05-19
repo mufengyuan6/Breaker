@@ -1,0 +1,62 @@
+# 文案/图文结构模板
+# 加载方：Copy SOP C-1 / ImageText SOP IT-1
+
+platforms:
+  xiaohongshu:
+    standalone_text:
+      - id: xhs_pain_method_cta
+        name: 爆款五段式
+        structure:
+          - {slot: hook, hint: 痛点/反常识，≤25字}
+          - {slot: turn, hint: 转折}
+          - {slot: methods, hint: 方法论3条}
+          - {slot: golden, hint: 金句}
+          - {slot: cta, hint: 评论引导}
+        adapts_to: [美妆, 效率, 职场]
+      - id: xhs_listicle
+        name: 清单体
+        structure:
+          - {slot: intro, hint: 引入}
+          - {slot: items, hint: N个推荐}
+          - {slot: cta, hint: 总结+CTA}
+        adapts_to: [推荐, 合集]
+      - id: xhs_tutorial
+        name: 教程体
+        structure:
+          - {slot: problem, hint: 问题+结果预告}
+          - {slot: steps, hint: Step1-3}
+          - {slot: cta, hint: 总结}
+        adapts_to: [教程]
+    image_caption:
+      - id: xhs_caption_seed
+        name: 种草短配文
+        structure:
+          - {slot: hook, hint: 钩子}
+          - {slot: points, hint: 3卖点}
+          - {slot: cta, hint: CTA}
+    carousel_outline:
+      - id: xhs_carousel_default
+        name: 封面钩子→要点×N→CTA
+        structure:
+          - {slot: cover_hook, hint: 封面}
+          - {slot: points, hint: 要点页}
+          - {slot: cta_page, hint: CTA}
+  douyin:
+    standalone_text:
+      - id: dy_short
+        name: 短文钩子体
+        structure:
+          - {slot: hook, hint: 钩子}
+          - {slot: point, hint: 观点}
+          - {slot: cta, hint: CTA}
+    video_script:
+      - id: dy_hook
+        name: 钩子开头式
+        structure:
+          - {slot: hook, hint: 0.5秒钩子}
+          - {slot: body, hint: 正文}
+          - {slot: cta, hint: 结尾}
+
+output_format:
+  fields: [title, title_variants, content, caption, tags, cta, cover_text, cover_text_variants, notes]
+  content_type: markdown

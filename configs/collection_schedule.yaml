@@ -1,0 +1,48 @@
+# 采集调度配置
+
+# 分任务配置采集频率与重试策略
+
+collection_tasks:
+  - name: "hot_topic_chinese"
+    source: "chanmama"
+    interval_hours: 12  # 半天级
+    max_retries: 3
+    timeout_seconds: 300
+    markets:
+      - "douyin"
+      - "xiaohongshu"
+
+  - name: "hot_topic_overseas"
+    source: "overseas"
+    interval_hours: 12
+    max_retries: 3
+    timeout_seconds: 600
+    enabled: false  # 待海外采集器接入后启用
+
+  - name: "keyword_search_volume"
+    source: "chanmama"
+    interval_hours: 24  # 搜索数据一天一次
+    max_retries: 2
+    timeout_seconds: 600
+
+  - name: "trigger_collection"
+    source: "all"
+    interval_hours: 0  # 触发式采集，由 Agent 按需发起
+    mode: "trigger_only"
+    max_retries: 3
+    timeout_seconds: 300
+
+  - name: "competitor_monitor"
+    source: "chanmama"
+    interval_hours: 24  # 竞品监控每日一次
+    max_retries: 2
+    timeout_seconds: 600
+    targets:
+      - "竞品账号ID_1"
+      - "竞品账号ID_2"
+
+  - name: "creator_center_batch"
+    source: "chanmama_creator_center"
+    interval_hours: 24
+    max_retries: 3
+    timeout_seconds: 900

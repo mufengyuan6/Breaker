@@ -1,0 +1,111 @@
+# 模型路由配置
+
+# Cheap-first 三层模型路由
+
+routing:
+  default_strategy: "cheap_first"
+
+layers:
+  L1:
+    name: "轻量本地 / 规则引擎"
+    model: "local_engine"  # 规则引擎 / 简单决策
+    cost_per_call: 0.000      # 美元
+    latency_ms: 10
+    use_cases:
+      - "数据清洗"
+      - "格式校验"
+      - "简单条件判断"
+      - "模板匹配"
+      - "热点等级判断"
+    estimated_calls_per_day: 120
+    priority: "highest"  # 优先使用
+
+  L2:
+    name: "DeepSeek / 可调用次数多"
+    model: "deepseek-chat"
+    cost_per_call: 0.0005
+    latency_ms: 2000
+    use_cases:
+      - "选题评分计算"
+      - "归因分析"
+      - "脚本生成"
+      - "素材描述生成"
+      - "评论情绪分析"
+    estimated_calls_per_day: 60
+    fallback: "L3"
+
+  L3:
+    name: "GPT-4 / Claude（高质高成本）"
+    model: "claude-3.5-sonnet"
+    cost_per_call: 0.003
+    latency_ms: 5000
+    use_cases:
+      - "复杂归因报告生成"
+      - "定位卡修订"
+      - "高争议性内容的审核"
+    estimated_calls_per_day: 12
+
+# ─── 海外版 Cheap-first 模型路由（P1-03）─────────────
+# 原则：海外调用受网络/合规/成本约束，优先走轻量/低价模型
+overseas_layers:
+  L1:
+    name: "轻量本地 / 规则引擎"
+    model: "local_engine"           # 与国内一致：规则/决策在本地完成
+    cost_per_call: 0.000
+    latency_ms: 10
+    use_cases:
+      - "数据清洗"
+      - "格式校验"
+      - "简单条件判断"
+      - "模板匹配"
+      - "热点等级判断"
+
+  L2:
+    name: "Gemini Flash / Claude Haiku（低价云端）"
+    model: "gemini-1.5-flash"       # 海外默认轻量模型（成本最低）
+    fallback_model: "claude-3-haiku"
+    cost_per_call: 0.0002
+    latency_ms: 1500
+    use_cases:
+      - "选题评分计算"
+      - "脚本生成（英文）"
+      - "素材描述生成"
+      - "评论情绪分析"
+      - "翻译初稿"
+    fallback: "L3"
+
+  L3:
+    name: "Claude Sonnet / GPT-4o（高质高成本）"
+    model: "claude-3.5-sonnet"
+    fallback_model: "gpt-4o"
+    cost_per_call: 0.003
+    latency_ms: 5000
+    use_cases:
+      - "复杂归因报告生成（英文）"
+      - "定位卡修订"
+      - "高争议性内容的本地化审核"
+      - "多语言本地化润色"
+
+overseas_routing_rules:
+  - condition: "market != 'cn' and task == 'topic_score_calc'"
+    route_to: "L2"
+  - condition: "market != 'cn' and task == 'script_generation'"
+    route_to: "L2"
+  - condition: "market != 'cn' and task == 'translation'"
+    route_to: "L2"
+  - condition: "market != 'cn' and task == 'quality_check' and result.ErrorFlag == True"
+    route_to: "L3"
+    retry: true
+  - condition: "market != 'cn' and task == 'report_generation'"
+    route_to: "L3"
+
+routing_rules:
+  - condition: "task == 'topic_score_calc' and model == 'deepseek'"
+    route_to: "L2"
+  - condition: "task == 'quality_check' and result.ErrorFlag == True"
+    route_to: "L3"
+    retry: true
+  - condition: "task == 'data_clean' and source == 'chanmama'"
+    route_to: "L1"
+  - condition: "task == 'report_generation' and report_type in ['归因报告', '盲区报告']"
+    route_to: "L3"

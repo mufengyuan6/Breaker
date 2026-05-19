@@ -1,0 +1,38 @@
+# VisualToolbox prompt 模板（外置配置）
+# VisualToolbox / IllustrationEngine 在运行时读取并做变量插值。
+# 修改 prompt 无需改代码，直接编辑此文件即可。
+
+cover_prompt: |
+  Create a {ratio} ({width}x{height}) social media cover image.
+
+  Style: {style_desc}
+  Title text: "{title}"
+  {subtitle_line}
+  Design rules:
+  - {style_name} visual system
+  - Accent color: {accent}
+  - Clean typography with {display_font} for display text
+  - Maximum {max_title_chars} characters in title
+  - No stock photo look, no AI-generated face, no clip art
+  - High contrast, readable at thumbnail size
+  - Professional but not corporate
+
+  {key_points_line}
+  Output a polished, ship-ready cover image.
+
+structure_prompt: |
+  Create a clean structure diagram image.
+
+  Style: {style_desc}
+  Topic: {title}
+  Structure: {points_str}
+
+  Design rules:
+  - Swiss-style grid layout with hairline rules
+  - Single accent color: {accent}
+  - Clear hierarchy with size contrast
+  - Minimal decoration, no 3D, no gradients
+  - Labels in Chinese: {labels}
+  - Professional diagram, not a cartoon
+
+  Output a clear, readable structure diagram.

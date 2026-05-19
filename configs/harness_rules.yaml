@@ -1,0 +1,104 @@
+# Harness 规则配置 — v2.0 增强版
+#
+# 五层规则（按优先级降序）：
+#   1. hard: 法律法规/平台规则 — 打回重生成，不能绕过
+#   2. business: 运营策略/品牌边界 — 打回重生成，最多3次
+#   3. quality: 数据规范/格式要求 — 打回重生成或告警
+#   4. video_qc: 视频质检（新增·P1-05） — 告警+手动确认或重生成
+#   5. overseas_compliance: 海外合规（新增·P1-05） — 打回重生成
+
+# ─── 第一层：硬性规则 ───────────────────────────────────
+hard_rules:
+  - name: "视频时长不超阈值"
+    condition: "video.duration > config.max_duration"
+    action: "reject"
+    message: "视频时长 {video.duration}s 超过配置上限 {config.max_duration}s"
+  - name: "视频比例校验"
+    condition: "video.aspect_ratio not in ['9:16', '1:1']"
+    action: "reject"
+    message: "视频比例 {video.aspect_ratio} 不符合要求"
+  - name: "文件大小校验"
+    condition: "video.file_size > 100 * 1024 * 1024"  # 100MB
+    action: "reject"
+    message: "视频文件超过 100MB 限制"
+
+# ─── 第二层：业务规则 ───────────────────────────────────
+business_rules:
+  - name: "同选题30天不重复"
+    condition: "history.same_topic_exists(topic_id, days=30)"
+    action: "reject"
+    message: "同选题在30天内已产出，跳过"
+  - name: "AI 标签校验"
+    condition: "not video.ai_label_checked"
+    action: "allow_with_warning"
+    message: "视频 AI 标签未填写，建议按要求标注"
+  - name: "字幕语言校验"
+    condition: "video.subtitle_language != market.language"
+    action: "allow_with_warning"
+    message: "字幕语言 {video.subtitle_language} 与目标市场 {market.language} 不匹配"
+  - name: "首 2 秒留存校验"
+    condition: "analysis.retention_2s < 0.5"
+    action: "allow_with_warning"
+    message: "首 2 秒留存率 {analysis.retention_2s} 低于 50%，钩子可能不够强"
+
+# ─── 第三层：质量规则 ───────────────────────────────────
+quality_rules:
+  - name: "画质不低于 720p"
+    condition: "video.resolution_height < 720"
+    action: "reject"
+    message: "画质低于 720p，不符合基本质量要求"
+  - name: "去 AI 味检查"
+    condition: "analysis.ai_artifact_score > 0.3"
+    action: "allow_with_warning"
+    message: "AI 感评分 {analysis.ai_artifact_score} 高于阈值 0.3"
+  - name: "输出字段完整性"
+    condition: "not all(field in output for field in required_fields)"
+    action: "reject"
+    message: "输出字段不完整，缺少必要字段"
+
+# ─── 第四层：视频质检规则（P1-01 / P1-05） ──────────────
+video_qc_rules:
+  - name: "5秒分段评估法"
+    condition: "script_qc.five_second_segment_pass(video.script)"
+    action: "allow_with_warning"
+    message: "脚本分段评估未通过：{script_qc.issues}"
+    param:
+      require_hook: true            # 前5秒必须有钩子
+      hook_keywords: ["！", "？", "竟然", "万万没想到", "你绝对", "震惊", "不敢相信", "没想到", "居然", "WARNING", "STOP", "Wait", "Shocking", "秘密", "真相"]
+      require_cta: true             # 结尾必须有CTA
+      cta_keywords: ["关注", "点赞", "收藏", "分享", "订阅", "转发", "follow", "like", "subscribe", "share", "comment"]
+      min_new_info_interval: 10     # 每10秒一个新信息点
+      min_segments: 3               # 最少分3段
+  - name: "AI 味检测"
+    condition: "analysis.ai_artifact_score < 0.3"
+    action: "allow_with_warning"
+    message: "AI 感评分 {analysis.ai_artifact_score} 超过 0.3"
+  - name: "时长符合模板预期"
+    condition: "video.duration between template.min_duration and template.max_duration"
+    action: "allow_with_warning"
+    message: "视频时长 {video.duration}s 偏离模板预期范围"
+
+# ─── 第五层：海外合规规则（P1-05） ──────────────────────
+overseas_compliance_rules:
+  - name: "中东着装规范"
+    condition: "market == 'sa' and compliance.dress_code_pass()"
+    action: "reject"
+    message: "内容未通过中东地区着装合规检查"
+    rules_ref: "references/0_通用/海外TikTok平台规则.md"
+  - name: "东南亚宗教敏感"
+    condition: "market in ['id', 'my'] and compliance.religion_sensitive_pass()"
+    action: "reject"
+    message: "内容含有东南亚宗教敏感元素"
+    rules_ref: "references/0_通用/海外TikTok平台规则.md"
+  - name: "欧盟 GDPR 合规"
+    condition: "market in ['de', 'fr', 'uk'] and compliance.gdpr_pass(video.metadata)"
+    action: "reject"
+    message: "内容不含 GDPR 要求的用户数据声明"
+    rules_ref: "references/0_通用/海外TikTok平台规则.md"
+
+# ─── 通用重试策略 ───────────────────────────────────────
+retry:
+  max_attempts: 3
+  backoff: "exponential"
+  base_delay_seconds: 5
+  max_delay_seconds: 120
