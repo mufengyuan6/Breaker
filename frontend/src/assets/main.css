@@ -1,0 +1,765 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== Design Token CSS Variables — 紫+黄体系 + iPhone mockup influences ===== */
+:root {
+  /* Primitives */
+  --brand: #7C3AED;
+  --brand-light: #A78BFA;
+  --brand-dark: #5B21B6;
+  --accent: #F59E0B;
+  --accent-hover: #FBBF24;
+  --success: #059669;
+  --warning: #D97706;
+  --error: #DC2626;
+
+  /* Semantic — Light */
+  --bg: #FAF5FF;
+  --surface: #FFFFFF;
+  --text-primary: #1E1B2E;
+  --text-secondary: #6B7280;
+  --text-tertiary: #9CA3AF;
+  --border: #E5E0F0;
+
+  /* 🎨 iPhone mockup-inspired shadows — layered, warm, floating */
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.03);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.06), 0 2px 4px rgba(0,0,0,0.03);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.08), 0 4px 8px rgba(0,0,0,0.03);
+  --shadow-xl: 0 16px 40px rgba(0,0,0,0.10), 0 8px 16px rgba(0,0,0,0.04);
+  --shadow-2xl: 0 24px 60px rgba(0,0,0,0.12), 0 12px 24px rgba(0,0,0,0.05);
+  /* Warm tinted shadows */
+  --shadow-warm-sm: 0 4px 12px rgba(190, 120, 110, 0.12);
+  --shadow-warm-md: 0 8px 24px rgba(190, 120, 110, 0.16);
+  --shadow-warm-lg: 0 16px 40px rgba(190, 120, 110, 0.18);
+  --shadow-warm-xl: 0 30px 60px rgba(190, 120, 110, 0.28);
+  --shadow-glow: 0 0 24px rgba(124, 58, 237, 0.25);
+  --shadow-glow-accent: 0 0 18px rgba(245, 158, 11, 0.3);
+
+  /* 🎨 iPhone mockup-inspired radius — softer, more organic */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-2xl: 22px;
+  --radius-3xl: 26px;
+  --radius-4xl: 32px;
+  --radius-sheet: 60px;   /* top-sheet corners like mockup */
+  --radius-pill: 999px;   /* pill buttons like mockup */
+  --radius-full: 9999px;
+
+  /* 🎨 iPhone mockup-inspired spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-14: 56px;
+  --space-16: 64px;
+}
+
+/* Dark mode overrides */
+.dark {
+  --bg: #0F0720;
+  --surface: #2D1B69;
+  --text-primary: #F5F3FF;
+  --text-secondary: #D1D5DB;
+  --text-tertiary: #A78BFA;
+  --border: #3D2B79;
+}
+
+/* ===== Base Styles ===== */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  line-height: 1.6;
+  margin: 0;
+  padding: 0;
+  /* 移动端底部导航安全区域（仅 <lg 时需要） */
+}
+
+/* App 根层默认渐变——中亮（Screen0/Landing 用） */
+.app-root {
+  background: linear-gradient(165deg, #EDE9FE 0%, #F5F3FF 50%, #FFFBEB 100%);
+  min-height: 100vh;
+}
+.dark .app-root {
+  background: linear-gradient(165deg, #0F0720 0%, #1A1035 50%, #15100A 100%);
+}
+
+/* 主体流程页面背景透明 — 让半透明背景图透出 */
+body.bg-rotator-active,
+body.bg-rotator-active .app-root,
+body.bg-rotator-active [data-page] {
+  background: transparent !important;
+}
+
+/* 主体流程页面：主内容区压在背景图之上 */
+.app-root > .flex-1 {
+  position: relative;
+  z-index: 1;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+code, pre, .font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ===== Component Tokens ===== */
+a {
+  color: var(--brand);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+a:hover {
+  color: var(--brand-light);
+}
+
+/* Focus visible */
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Scrollbar — slim + tinted */
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: var(--radius-full);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-tertiary);
+}
+
+/* 🆕 Selection color — brand purple tint */
+::selection {
+  background: rgba(124, 58, 237, 0.15);
+  color: var(--text-primary);
+}
+
+/* ===== Vue Transitions — Spring Physics ===== */
+
+/* Page switch — spring instead of linear */
+.page-enter-active {
+  transition: all 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.page-leave-active {
+  transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.page-enter-from {
+  opacity: 0;
+  transform: translateX(24px) scale(0.98);
+}
+.page-leave-to {
+  opacity: 0;
+  transform: translateX(-12px);
+}
+
+/* Fade up — spring overshoot */
+.fade-up-enter-active {
+  transition: all 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.fade-up-leave-active {
+  transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.fade-up-enter-from {
+  opacity: 0;
+  transform: translateY(16px);
+}
+.fade-up-leave-to {
+  opacity: 0;
+}
+
+/* Stagger fade — for list items (index-based delay via inline style) */
+.stagger-fade-enter-active {
+  transition: all 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stagger-fade-leave-active {
+  transition: all 180ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.stagger-fade-enter-from {
+  opacity: 0;
+  transform: translateY(12px);
+}
+.stagger-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+/* Toast */
+.toast-enter-active {
+  transition: all 350ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.toast-leave-active {
+  transition: all 180ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.toast-enter-from {
+  transform: translateY(-100%) scale(0.9);
+  opacity: 0;
+}
+.toast-leave-to {
+  opacity: 0;
+}
+
+/* Card flip — spring overshoot */
+.card-flip-enter-active {
+  transition: all 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.card-flip-leave-active {
+  transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.card-flip-enter-from {
+  transform: rotateY(-180deg);
+  opacity: 0;
+}
+.card-flip-leave-to {
+  transform: rotateY(180deg);
+  opacity: 0;
+}
+
+/* 🆕 Penetration bar slide-in */
+.penetration-enter-active {
+  transition: all 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.penetration-leave-active {
+  transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.penetration-enter-from {
+  opacity: 0;
+  transform: translateY(20px);
+}
+.penetration-leave-to {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+/* ===== Utility Classes ===== */
+
+/* Glass surface — light + dark（底栏/浮层） — 🎨 iPhone mockup-inspired stronger blur */
+.glass {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(24px) saturate(1.2);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 -4px 24px rgba(30, 27, 46, 0.08);
+}
+.dark .glass {
+  background: rgba(20, 12, 40, 0.88);
+  border-color: rgba(61, 43, 121, 0.55);
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* Brand gradient text */
+.gradient-text-brand {
+  background: linear-gradient(135deg, #7C3AED, #A78BFA);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Accent gradient text */
+.gradient-text-accent {
+  background: linear-gradient(135deg, #F59E0B, #FBBF24);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ===== Per-Page Accent — 六页面差异化 ===== */
+[data-page="discover"] { --page-accent: #4F46E5; --page-accent-light: #818CF8; --page-accent-bg: rgba(79,70,229,0.14); --page-accent-glow: 0 8px 28px rgba(79,70,229,0.35); }
+[data-page="reviews"]  { --page-accent: #4F46E5; --page-accent-light: #818CF8; --page-accent-bg: rgba(79,70,229,0.14); --page-accent-glow: 0 8px 28px rgba(79,70,229,0.35); }
+[data-page="topics"]   { --page-accent: #059669; --page-accent-light: #34D399; --page-accent-bg: rgba(5,150,105,0.14);  --page-accent-glow: 0 8px 28px rgba(5,150,105,0.3);  }
+[data-page="works"]    { --page-accent: #059669; --page-accent-light: #34D399; --page-accent-bg: rgba(5,150,105,0.14);  --page-accent-glow: 0 8px 28px rgba(5,150,105,0.3);  }
+[data-page="production"] { --page-accent: #D97706; --page-accent-light: #FBBF24; --page-accent-bg: rgba(217,119,6,0.14); --page-accent-glow: 0 8px 28px rgba(245,158,11,0.35);  }
+[data-page="me"]    { --page-accent: #D97706; --page-accent-light: #FBBF24; --page-accent-bg: rgba(217,119,6,0.14); --page-accent-glow: 0 8px 28px rgba(245,158,11,0.35);  }
+
+/* 🎨 iPhone mockup-inspired bottom-sheet style for modals/drawers */
+.ui-sheet {
+  background: var(--surface);
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.12);
+}
+.dark .ui-sheet {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.page-accent-text {
+  background: linear-gradient(135deg, var(--page-accent), var(--page-accent-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ===== Page Background Gradients — 中亮 tint（有色相 + 不刺眼） ===== */
+/* 光斑更淡，底色更浅：UI 白浮层仍突出，背景不再「糊一块深色」 */
+[data-page="discover"],
+[data-page="reviews"] {
+  background:
+    radial-gradient(ellipse 90% 55% at 8% -5%, rgba(99,102,241,0.28) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 40% at 95% 10%, rgba(167,139,250,0.18) 0%, transparent 55%),
+    linear-gradient(165deg, #E0E7FF 0%, #EDE9FE 45%, #F8F7FF 100%);
+}
+[data-page="topics"],
+[data-page="works"] {
+  background:
+    radial-gradient(ellipse 90% 55% at 8% -5%, rgba(16,185,129,0.24) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 40% at 95% 10%, rgba(52,211,153,0.14) 0%, transparent 55%),
+    linear-gradient(165deg, #D1FAE5 0%, #ECFDF5 45%, #F7FEFB 100%);
+}
+[data-page="production"],
+[data-page="me"] {
+  background:
+    radial-gradient(ellipse 90% 55% at 8% -5%, rgba(245,158,11,0.26) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 40% at 95% 10%, rgba(251,191,36,0.16) 0%, transparent 55%),
+    linear-gradient(165deg, #FEF3C7 0%, #FFFBEB 45%, #FFFCF5 100%);
+}
+
+.dark [data-page="discover"],
+.dark [data-page="reviews"] {
+  background:
+    radial-gradient(ellipse 80% 50% at 12% 0%, rgba(99,102,241,0.22) 0%, transparent 55%),
+    linear-gradient(165deg, #15122E 0%, #1C1838 45%, #0F0720 100%);
+}
+.dark [data-page="topics"],
+.dark [data-page="works"] {
+  background:
+    radial-gradient(ellipse 80% 50% at 12% 0%, rgba(16,185,129,0.18) 0%, transparent 55%),
+    linear-gradient(165deg, #0C1A14 0%, #0F1F18 45%, #0F0720 100%);
+}
+.dark [data-page="production"],
+.dark [data-page="me"] {
+  background:
+    radial-gradient(ellipse 80% 50% at 12% 0%, rgba(245,158,11,0.18) 0%, transparent 55%),
+    linear-gradient(165deg, #1A150C 0%, #1C160E 45%, #0F0720 100%);
+}
+
+/* ===== UI 浮层系统 — 深色底上保证可读 + 活泼排版 ===== */
+
+/* 主内容面：纯白浮起 — 🎨 iPhone mockup-inspired layered shadow */
+.ui-card {
+  background: #FFFFFF;
+  border-radius: var(--radius-2xl);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 1px 2px rgba(30, 27, 46, 0.04),
+    0 8px 24px rgba(30, 27, 46, 0.10),
+    0 16px 40px rgba(30, 27, 46, 0.06);
+  color: #1E1B2E;
+  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 280ms ease;
+}
+.ui-card:hover {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow:
+    0 2px 4px rgba(30, 27, 46, 0.06),
+    0 12px 32px rgba(30, 27, 46, 0.12),
+    var(--page-accent-glow, 0 0 0 transparent);
+}
+.dark .ui-card {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #EDE9FE;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+
+/* 次级面：半透明白 — 🎨 iPhone mockup-inspired softer radius */
+.ui-panel {
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: var(--radius-xl);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 4px 16px rgba(30, 27, 46, 0.08);
+  color: #1E1B2E;
+}
+.dark .ui-panel {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #EDE9FE;
+}
+
+/* ===== 主体流程页面：UI 浮层转毛玻璃（磨砂感）— 透出背景图 =====
+   仅当 body.bg-rotator-active（主体流程页）生效，Screen0/Landing 保持原实心卡片。
+   材质准则（frontend-design-optimizer G-12）：毛玻璃 backdrop-filter:blur()+saturate()
+   + 对比色描边（浅色模式中性深线 / 深色模式浅色线，任何背景都能勾出框）+ 内高光 + 扩散柔影。
+   关键：白边在彩色梦核背景上会"消失"，故边框改用对比色细线，保证"该有框就有框"。 */
+body.bg-rotator-active .ui-card,
+body.bg-rotator-active .ui-panel,
+body.bg-rotator-active .bg-surface,
+body.bg-rotator-active .bg-surface-light {
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  /* 外描边：中性深色细线 —— 压在蓝/绿/粉背景上也能清晰勾出框 */
+  border: 1px solid rgba(30, 27, 46, 0.14);
+  box-shadow:
+    0 2px 8px rgba(30, 27, 46, 0.08),
+    0 12px 32px rgba(30, 27, 46, 0.12),
+    /* 内高光：玻璃顶缘反光 */
+    0 1px 1px rgba(255, 255, 255, 0.85) inset;
+  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 280ms ease,
+              border-color 220ms ease,
+              background 220ms ease;
+}
+body.bg-rotator-active .ui-card:hover,
+body.bg-rotator-active .ui-panel:hover,
+body.bg-rotator-active .bg-surface:hover,
+body.bg-rotator-active .bg-surface-light:hover {
+  background: rgba(255, 255, 255, 0.58);
+  border-color: rgba(30, 27, 46, 0.22);
+}
+.dark body.bg-rotator-active .ui-card,
+.dark body.bg-rotator-active .ui-panel,
+.dark body.bg-rotator-active .bg-surface,
+.dark body.bg-rotator-active .bg-surface-dark {
+  background: rgba(20, 12, 40, 0.5);
+  /* 深色模式：浅色细线勾框 */
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.3),
+    0 12px 32px rgba(0, 0, 0, 0.42),
+    0 1px 1px rgba(255, 255, 255, 0.12) inset;
+}
+.dark body.bg-rotator-active .ui-card:hover,
+.dark body.bg-rotator-active .ui-panel:hover,
+.dark body.bg-rotator-active .bg-surface:hover,
+.dark body.bg-rotator-active .bg-surface-dark:hover {
+  background: rgba(20, 12, 40, 0.58);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* 页面大标题：更活泼 — 🎨 iPhone mockup-inspired tighter leading */
+.ui-title {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 1.75rem;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  color: #1E1B2E;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.dark .ui-title {
+  color: #FFFFFF;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* 标题左侧彩条 */
+.ui-title-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1.25rem;
+}
+.ui-title-bar::before {
+  content: '';
+  width: 5px;
+  height: 1.6em;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--page-accent), var(--page-accent-light));
+  box-shadow: var(--page-accent-glow);
+  flex-shrink: 0;
+}
+
+/* 主按钮：页强调色实心 — 🎨 iPhone mockup-inspired pill radius + spring */
+.ui-btn-primary {
+  background: linear-gradient(135deg, var(--page-accent), var(--page-accent-light));
+  color: #fff !important;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--page-accent-glow);
+  border: none;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              filter 180ms ease;
+}
+.ui-btn-primary:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px) scale(1.02);
+}
+.ui-btn-primary:active {
+  transform: scale(0.97);
+}
+
+/* 幽灵/次按钮：白底描边 — 🎨 iPhone mockup-inspired pill radius */
+.ui-btn-ghost {
+  background: rgba(255, 255, 255, 0.85);
+  color: #1E1B2E;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid rgba(30, 27, 46, 0.1);
+  box-shadow: 0 2px 8px rgba(30, 27, 46, 0.06);
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              border-color 180ms ease;
+}
+.ui-btn-ghost:hover {
+  border-color: var(--page-accent);
+  color: var(--page-accent);
+  transform: translateY(-1px);
+}
+.dark .ui-btn-ghost {
+  background: rgba(255, 255, 255, 0.08);
+  color: #EDE9FE;
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* 筛选 chip — 🎨 iPhone mockup-inspired pill style */
+.ui-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0.45rem 1rem;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.75);
+  color: #4B5563;
+  border: 1.5px solid transparent;
+  box-shadow: 0 2px 6px rgba(30, 27, 46, 0.06);
+  transition: all 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  white-space: nowrap;
+}
+.ui-chip:hover {
+  transform: scale(1.05);
+  background: #fff;
+}
+.ui-chip.is-active {
+  background: linear-gradient(135deg, var(--page-accent), var(--page-accent-light));
+  color: #fff;
+  border-color: transparent;
+  box-shadow: var(--page-accent-glow);
+  transform: scale(1.06);
+}
+.dark .ui-chip {
+  background: rgba(255, 255, 255, 0.08);
+  color: #D1D5DB;
+}
+.dark .ui-chip.is-active {
+  color: #fff;
+}
+
+/* 页面副标题 */
+.ui-subtitle {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: rgba(30, 27, 46, 0.65);
+  margin-top: 0.25rem;
+}
+.dark .ui-subtitle {
+  color: rgba(237, 233, 254, 0.7);
+}
+
+/* 数字高亮 */
+.ui-stat {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 1.75rem;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, var(--page-accent), var(--page-accent-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* 🎨 iPhone mockup-inspired stagger animation helper */
+.stagger-children > * {
+  animation: dc-rise-sm 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.stagger-children > *:nth-child(1) { animation-delay: 0.08s; }
+.stagger-children > *:nth-child(2) { animation-delay: 0.16s; }
+.stagger-children > *:nth-child(3) { animation-delay: 0.24s; }
+.stagger-children > *:nth-child(4) { animation-delay: 0.32s; }
+.stagger-children > *:nth-child(5) { animation-delay: 0.40s; }
+.stagger-children > *:nth-child(6) { animation-delay: 0.48s; }
+.stagger-children > *:nth-child(7) { animation-delay: 0.56s; }
+.stagger-children > *:nth-child(8) { animation-delay: 0.64s; }
+
+/* 🎨 iPhone mockup-inspired floating pill for CTAs */
+.ui-floating-pill {
+  position: fixed;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text-primary);
+  color: #fff;
+  border-radius: var(--radius-pill);
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 12px 28px rgba(60, 20, 15, 0.35);
+  z-index: 50;
+  font-weight: 500;
+  font-size: 13px;
+  animation: dc-rise-c 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.8s backwards;
+}
+
+/* 🎨 iPhone mockup-inspired search pill */
+.ui-search-pill {
+  background: var(--surface);
+  border-radius: var(--radius-pill);
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px;
+  color: var(--text-tertiary);
+  font-size: 15px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+/* 🎨 iPhone mockup-inspired product card */
+.ui-product-card {
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: var(--radius-2xl);
+  padding: 16px;
+  text-align: center;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+.ui-product-card:hover {
+  transform: translateY(-4px);
+  background: rgba(255, 255, 255, 0.85);
+}
+.dark .ui-product-card {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* 🎨 iPhone mockup-inspired color swatch */
+.ui-swatch {
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.ui-swatch:hover {
+  transform: scale(1.08);
+}
+.ui-swatch-inner {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 11px solid;
+}
+
+/* 🎨 Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ===== 移动端安全区域 ===== */
+@media (max-width: 1023px) {
+  body {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+/* ===== 通用工具类（不碰主色板） ===== */
+
+/* 🆕 .glass-subtle — 透明 blur 4px + 渐变伪边框（liquid-glass 提取）
+   与 .glass 区别：.glass 用于底栏/浮层（88% 白，强 blur 24px），.glass-subtle 用于 hero 叠层（1% 白，弱 blur 4px + 渐变边） */
+.glass-subtle {
+  background: rgba(255, 255, 255, 0.01);
+  background-blend-mode: luminosity;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: none;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+.glass-subtle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.4px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0.15) 20%,
+    rgba(255, 255, 255, 0) 40%,
+    rgba(255, 255, 255, 0) 60%,
+    rgba(255, 255, 255, 0.15) 80%,
+    rgba(255, 255, 255, 0.45) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* 🆕 @keyframes float-bob — train-bob 提取，通用缓慢漂浮动画 */
+@keyframes float-bob {
+  0%, 100% { transform: scale(1.03) translateY(0); }
+  50%      { transform: scale(1.03) translateY(-6px); }
+}
+.animate-float-bob {
+  animation: float-bob 3s ease-in-out infinite;
+}
+
+/* 🆕 hamburger crossfade 通用状态（配合 HamburgerToggle 组件） */
+.hamburger-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.hamburger-toggle .h-icon {
+  transition: transform 300ms ease, opacity 300ms ease;
+  position: absolute;
+}
+.hamburger-toggle .h-icon.is-active {
+  transform: rotate(0deg) scale(1);
+  opacity: 1;
+}
+.hamburger-toggle .h-icon.is-inactive {
+  transform: rotate(90deg) scale(0.75);
+  opacity: 0;
+}
+/* 反向（X 图标） */
+.hamburger-toggle .h-icon.is-active-reverse {
+  transform: rotate(0deg) scale(1);
+  opacity: 1;
+}
+.hamburger-toggle .h-icon.is-inactive-reverse {
+  transform: rotate(-90deg) scale(0.75);
+  opacity: 0;
+}
